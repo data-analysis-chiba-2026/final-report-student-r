@@ -1,0 +1,113 @@
+---
+title: "Analysis of Popular Baby Names in the UK"
+author: Student R
+format: docx
+---
+
+```{r}
+#| label: setup
+#| echo: false
+#| message: false
+
+# Load packages
+library(tidyverse)
+library(tidytuesdayR)
+tuesdata <- tt_load(2026, week = 24)
+
+england_wales_names <- tuesdata$england_wales_names
+ni_names <- tuesdata$ni_names
+scotland_names <- tuesdata$scotland_names
+```
+
+## Introduction
+
+- What is the dataset **about**?
+The dataset contains baby names registered in England, Wales, Scotland, and Northern Ireland. It includes the year, sex, baby name, number of babies with each name, and the ranking of each name.
+
+- Where does the dataset **come from**?
+The data were collected by the Office for National Statistics, National Records of Scotland, and the Northern Ireland Statistics and Research Agency, and were published through the TidyTuesday project.
+
+- What **question(s)** will you answer by analyzing the dataset?
+1. Which baby names were the most popular in 2024?
+2. How have popular baby names changed over time?
+
+## Data visualization
+
+- Please generate **at least two graphs** that show relationships between variables in the data
+
+```{r}
+#| echo: false
+
+top10 <-
+  england_wales_names |>
+  filter(Year == 2024) |>
+  group_by(Sex) |>
+  slice_min(Rank, n = 10)
+
+ggplot(top10,
+       aes(x = reorder(Name, Number),
+           y = Number,
+           fill = Sex)) +
+  geom_col() +
+  coord_flip() +
+  labs(
+    title = "Figure 1",
+    subtitle = "Top 10 baby names by sex in England and Wales (2024)",
+    x = "Name",
+    y = "Number of babies"
+  )
+```
+
+```{r}
+#| echo: false
+
+rep_names <- c("Ava", "George", "Isla", "Muhammad", "Oliver", "Olivia")
+
+trend_data <- england_wales_names |>
+  filter(Name %in% rep_names)
+ggplot(trend_data,
+       aes(x = Year,
+           y = Number,
+           color = Name)) +
+  geom_line(size = 1.2) +
+  facet_wrap(~Sex) +
+  labs(
+    title = "Figure 2",
+    subtitle = "Changes in the popularity of representative baby names over time",
+    x = "Year",
+    y = "Number of babies",
+    color = "Name"
+  ) +
+  theme_minimal()
+```
+
+## Discussion
+
+- What is the **message** in your data visualization?
+ Figure 1 shows the top 10 baby names for boys and girls in England and Wales in 2024. The graph illustrates distinct naming patterns between sexes, with specific names dominating the top choices for each group.
+
+ Figure 2 illustrates the trends of several representative names from 1995 to 2024. For boys, names like "Oliver" experienced a strong peak around 2010 followed by a steady decline, whereas "Muhammad" has shown a dramatic and continuous increase over time, becoming one of the most popular names in recent years. For girls, "Olivia" remained consistently popular across two decades despite a gradual decrease in recent years, while names like "Ava" and "Isla" rose rapidly in popularity during the 2010s before slightly declining.
+
+- What **insights** can the dataset provide (in other words, **what conclusions** can you draw from the data)?
+Overall, the data reveal that while some traditional names maintain relatively steady popularity, there are significant shifts in naming trends over time, reflecting evolving cultural and societal influences.
+
+## References
+
+- List any references that you cite here. You may use any reference style, as long as you are consistent.
+
+ Office for National Statistics, National Records of Scotland, and Northern Ireland Statistics and Research Agency. (2025). Baby names data for England and Wales, Scotland, and Northern Ireland. TidyTuesday project. Retrieved from https://github.com/rfordatascience/tidytuesday
+ National Records of Scotland (2025). Babies' First Names. https://www.nrscotland.gov.uk/
+
+
+```{r}
+# Load packages
+library(tidyverse)
+install.packages("tidytuesdayR")
+tuesdata <- tidytuesdayR::tt_load('2026-06-16')
+## OR
+tuesdata <- tidytuesdayR::tt_load(2026, week = 24)
+
+england_wales_names <- tuesdata$england_wales_names
+ni_names <- tuesdata$ni_names
+scotland_names <- tuesdata$scotland_names
+```
